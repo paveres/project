@@ -5,23 +5,26 @@ import SwiftUI
 /// Просмотр фото или видео на чёрном экране.
 /// Сверху: закрыть (слева), меню (справа). Снизу: переслать (слева), сохранить (справа).
 struct MediaViewer: View {
-    let item: MediaItem
+    let media: RemoteMedia
 
     @Environment(\.dismiss) private var dismiss
+    @State private var image: UIImage?
     @State private var player: AVPlayer?
     @State private var toast: String?
+    @State private var isSaving = false
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            switch item.kind {
-            case .photo(let image):
-                ZoomableImage(image: image)
-                    .ignoresSafeArea()
-            case .video:
+            if media.isVideo {
                 VideoPlayer(player: player)
                     .ignoresSafeArea()
+            } else if let image {
+                ZoomableImage(image: image)
+                    .ignoresSafeArea()
+            } else {
+                ProgressView().tint(.white)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -30,21 +33,15 @@ struct MediaViewer: View {
         }
         .overlay(alignment: .topTrailing) {
             Menu {
-                if case .photo(let image) = item.kind {
-                    Button {
+                Button {
+                    if let image {
                         UIPasteboard.general.image = image
-                        show("Скопировано")
-                    } label: {
-                        Label { Text("Копировать") } icon: { Image("Icons/copy") }
+                    } else {
+                        UIPasteboard.general.url = media.url
                     }
-                }
-                if case .video(let url) = item.kind {
-                    Button {
-                        UIPasteboard.general.url = url
-                        show("Скопировано")
-                    } label: {
-                        Label { Text("Копировать ссылку на файл") } icon: { Image("Icons/copy") }
-                    }
+                    show("Скопировано")
+                } label: {
+                    Label { Text(media.isVideo ? "Копировать ссылку" : "Копировать") } icon: { Image("Icons/copy") }
                 }
             } label: {
                 CornerIcon(icon: "Icons/more")
@@ -59,7 +56,7 @@ struct MediaViewer: View {
                 .padding(.leading, 16)
         }
         .overlay(alignment: .bottomTrailing) {
-            CornerButton(icon: "Icons/download", title: "Сохранить в галерею") {
+            CornerButton(icon: "Icons/download", title: "Сохранить в галерею", isBusy: isSaving) {
                 Task { await save() }
             }
             .padding(.trailing, 16)
@@ -76,11 +73,14 @@ struct MediaViewer: View {
             }
         }
         .statusBarHidden()
-        .onAppear {
-            if case .video(let url) = item.kind {
-                let player = AVPlayer(url: url)
+        .task {
+            if media.isVideo {
+                let player = AVPlayer(url: media.url)
                 self.player = player
                 player.play()
+            } else {
+                if let preview = ImageLoader.shared.cached(media.previewURL) { image = preview }
+                if let full = await ImageLoader.shared.load(media.url) { image = full }
             }
         }
         .onDisappear { player?.pause() }
@@ -88,8 +88,7 @@ struct MediaViewer: View {
 
     @ViewBuilder
     private var shareButton: some View {
-        switch item.kind {
-        case .photo(let image):
+        if let image, !media.isVideo {
             let picture = Image(uiImage: image)
             ShareLink(item: picture, preview: SharePreview("Фото", image: picture)) {
                 CornerIcon(icon: "Icons/send")
@@ -97,8 +96,8 @@ struct MediaViewer: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .accessibilityLabel("Переслать")
-        case .video(let url):
-            ShareLink(item: url) {
+        } else {
+            ShareLink(item: media.url) {
                 CornerIcon(icon: "Icons/send")
             }
             .buttonStyle(.glass)
@@ -113,14 +112,22 @@ struct MediaViewer: View {
             show("Нет доступа к галерее")
             return
         }
-        let kind = item.kind
+        isSaving = true
+        defer { isSaving = false }
         do {
-            try await PHPhotoLibrary.shared().performChanges {
-                switch kind {
-                case .photo(let image):
+            if media.isVideo {
+                let (downloaded, _) = try await URLSession.shared.download(from: media.url)
+                let ext = media.url.pathExtension.isEmpty ? "mp4" : media.url.pathExtension
+                let file = MediaLoader.temporaryURL(extension: ext)
+                try FileManager.default.moveItem(at: downloaded, to: file)
+                try await PHPhotoLibrary.shared().performChanges {
+                    PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file)
+                }
+                try? FileManager.default.removeItem(at: file)
+            } else {
+                guard let image else { return }
+                try await PHPhotoLibrary.shared().performChanges {
                     PHAssetChangeRequest.creationRequestForAsset(from: image)
-                case .video(let url):
-                    PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
                 }
             }
             show("Сохранено в галерею")
@@ -153,14 +160,20 @@ private struct CornerIcon: View {
 private struct CornerButton: View {
     let icon: String
     let title: String
+    var isBusy = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            CornerIcon(icon: icon)
+            if isBusy {
+                ProgressView().frame(width: 30, height: 30)
+            } else {
+                CornerIcon(icon: icon)
+            }
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
+        .disabled(isBusy)
         .accessibilityLabel(title)
     }
 }

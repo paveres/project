@@ -8,9 +8,11 @@ enum AppTab: Hashable {
 /// в Liquid Glass: если провести пальцем по навбару, за пальцем едет
 /// стеклянная линза. Своих фонов и эффектов нет, иконки — из Assets/Icons.
 struct RootView: View {
+    @Environment(FeedStore.self) private var store
+    @Environment(Session.self) private var session
     @State private var selection: AppTab = .home
     @State private var isCreating = false
-    @State private var store = FeedStore()
+    @State private var presenter = MediaPresenter()
 
     var body: some View {
         TabView(selection: $selection) {
@@ -54,7 +56,11 @@ struct RootView: View {
         .sheet(isPresented: $isCreating) {
             CreateView()
                 .environment(store)
+                .environment(session)
         }
-        .environment(store)
+        .fullScreenCover(item: Bindable(presenter).item) { media in
+            MediaViewer(media: media)
+        }
+        .environment(presenter)
     }
 }

@@ -21,11 +21,14 @@ enum PostTypography {
 /// Текст поста с форматированием и формулами (только чтение, можно выделять и копировать).
 struct RichTextView: UIViewRepresentable {
     let text: NSAttributedString
+    /// false — текст не перехватывает нажатия (в ленте нажатие открывает пост).
+    var isSelectable = true
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.isEditable = false
-        view.isSelectable = true
+        view.isSelectable = isSelectable
+        view.isUserInteractionEnabled = isSelectable
         view.isScrollEnabled = false
         view.backgroundColor = .clear
         view.textContainerInset = .zero

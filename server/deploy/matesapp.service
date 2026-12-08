@@ -1,0 +1,16 @@
+[Unit]
+Description=Mates app API (app.mates.wtf)
+After=network.target
+
+[Service]
+User=matesapp
+Group=matesapp
+WorkingDirectory=/opt/matesapp/app
+Environment=MATES_DATA=/opt/matesapp/data
+Environment=MATES_PUBLIC_URL=https://app.mates.wtf
+ExecStart=/opt/matesapp/venv/bin/uvicorn server:app --host 127.0.0.1 --port 8130 --proxy-headers --workers 2
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

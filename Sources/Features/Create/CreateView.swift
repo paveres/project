@@ -4,6 +4,7 @@ import SwiftUI
 struct CreateView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(FeedStore.self) private var store
+    @Environment(Session.self) private var session
 
     @State private var text = NSAttributedString()
     @State private var media: [MediaItem] = []
@@ -11,6 +12,8 @@ struct CreateView: View {
     @State private var isCameraOpen = false
     @State private var isLoadingMedia = false
     @State private var formulaError: String?
+    @State private var isPublishing = false
+    @State private var publishError: String?
 
     private var canPublish: Bool {
         !text.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !media.isEmpty
@@ -20,7 +23,7 @@ struct CreateView: View {
         NavigationStack {
             ScrollView {
                 HStack(alignment: .top, spacing: 12) {
-                    AvatarView(image: MockData.me.avatar, size: Theme.avatarPost)
+                    UserAvatar(author: session.user, size: Theme.avatarPost)
 
                     VStack(alignment: .leading, spacing: 14) {
                         ZStack(alignment: .topLeading) {
@@ -49,11 +52,14 @@ struct CreateView: View {
                     Button("Отмена", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Опубликовать", systemImage: "arrow.up") {
-                        store.publish(text: text, media: media)
-                        dismiss()
+                    if isPublishing {
+                        ProgressView()
+                    } else {
+                        Button("Опубликовать", systemImage: "arrow.up") {
+                            Task { await publish() }
+                        }
+                        .disabled(!canPublish || isLoadingMedia)
                     }
-                    .disabled(!canPublish || isLoadingMedia)
                 }
             }
             .onChange(of: pickerItems) { _, items in
@@ -67,6 +73,15 @@ struct CreateView: View {
                 }
                 .ignoresSafeArea()
             }
+            .alert("Не получилось опубликовать", isPresented: Binding(
+                get: { publishError != nil },
+                set: { if !$0 { publishError = nil } }
+            )) {
+                Button("Понятно", role: .cancel) {}
+            } message: {
+                Text(publishError ?? "")
+            }
+            .interactiveDismissDisabled(isPublishing)
             .alert("Формула", isPresented: Binding(
                 get: { formulaError != nil },
                 set: { if !$0 { formulaError = nil } }
@@ -148,6 +163,17 @@ struct CreateView: View {
             }
         }
         .scrollIndicators(.hidden)
+    }
+
+    private func publish() async {
+        isPublishing = true
+        defer { isPublishing = false }
+        do {
+            try await store.publish(text: text, media: media)
+            dismiss()
+        } catch {
+            publishError = error.localizedDescription
+        }
     }
 
     private func load(_ items: [PhotosPickerItem]) {

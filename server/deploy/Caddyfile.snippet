@@ -1,0 +1,14 @@
+app.mates.wtf {
+	header -Server
+	request_body {
+		max_size 3GB
+	}
+	handle_path /media/* {
+		root * /opt/matesapp/data/media
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8130
+	}
+}

@@ -26,4 +26,22 @@ enum FormulaRenderer {
             label.draw(label.bounds)
         }
     }
+
+    /// Готовый кусок текста: картинка формулы по центру строки + исходник LaTeX внутри.
+    @MainActor
+    static func attachmentString(latex: String) -> NSAttributedString? {
+        guard let image = image(latex: latex, fontSize: PostTypography.size + 2) else { return nil }
+        let font = PostTypography.font
+        let attachment = NSTextAttachment()
+        attachment.image = image
+        attachment.bounds = CGRect(x: 0,
+                                   y: (font.capHeight - image.size.height) / 2,
+                                   width: image.size.width,
+                                   height: image.size.height)
+        let result = NSMutableAttributedString(attachment: attachment)
+        var attributes = PostTypography.baseAttributes
+        attributes[.latex] = latex
+        result.addAttributes(attributes, range: NSRange(location: 0, length: result.length))
+        return result
+    }
 }

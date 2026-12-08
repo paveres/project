@@ -130,23 +130,10 @@ struct RichTextEditor: UIViewRepresentable {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !latex.isEmpty else { return }
 
-            guard let image = FormulaRenderer.image(latex: latex, fontSize: PostTypography.size + 2) else {
+            guard let formula = FormulaRenderer.attachmentString(latex: latex) else {
                 parent.onError("Не получилось разобрать формулу «\(latex)». Пиши в формате LaTeX, например: x^2 + y^2, \\frac{a}{b}, \\sqrt{x}")
                 return
             }
-
-            let font = PostTypography.font
-            let attachment = NSTextAttachment()
-            attachment.image = image
-            attachment.bounds = CGRect(x: 0,
-                                       y: (font.capHeight - image.size.height) / 2,
-                                       width: image.size.width,
-                                       height: image.size.height)
-
-            let formula = NSMutableAttributedString(attachment: attachment)
-            var attributes = PostTypography.baseAttributes
-            attributes[.latex] = latex
-            formula.addAttributes(attributes, range: NSRange(location: 0, length: formula.length))
 
             edit(textView, select: NSRange(location: range.location + formula.length, length: 0)) { storage in
                 storage.replaceCharacters(in: range, with: formula)
