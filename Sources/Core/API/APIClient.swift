@@ -105,7 +105,6 @@ final class APIClient {
                 onUnauthorized?()
                 throw APIError.unauthorized
             }
-            struct ErrorBody: Decodable { let detail: String }
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.detail
             throw APIError.server(message ?? "Ошибка сервера (\(http.statusCode))")
         }
@@ -116,6 +115,10 @@ final class APIClient {
             throw APIError.decoding
         }
     }
+}
+
+private struct ErrorBody: Decodable {
+    let detail: String
 }
 
 /// multipart/form-data: пишется во временный файл, чтобы большие видео не держать в памяти.
