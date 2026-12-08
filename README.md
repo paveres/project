@@ -10,9 +10,12 @@
 project/
 ├── project.yml                 # описание проекта для XcodeGen
 ├── .github/workflows/build.yml # сборка на GitHub (macOS runner)
+├── Design/
+│   ├── Logo/logo-source.png    # исходник логотипа
+│   └── References/             # референсы экранов (в приложение не входят)
 ├── Resources/
 │   └── Assets.xcassets/
-│       ├── AppIcon.appiconset  # логотип приложения (1024×1024 PNG)
+│       ├── AppIcon.appiconset  # иконка приложения 1024×1024, вырезана из Design/Logo
 │       ├── AccentColor.colorset
 │       ├── Avatars/            # аватарки пользователей
 │       ├── Stories/            # обложки историй
@@ -35,4 +38,3 @@ project/
 
 Каждый пуш в `main` собирает приложение в GitHub Actions. Готовый `Project-unsigned.ipa` лежит в артефактах запуска (Actions → запуск → Artifacts). Его можно поставить на iPhone через Sideloadly или AltStore.
 
-Логотип: положить `AppIcon.png` 1024×1024 в `Resources/Assets.xcassets/AppIcon.appiconset/` и добавить `"filename": "AppIcon.png"` в его `Contents.json`.
