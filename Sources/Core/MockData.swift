@@ -18,7 +18,7 @@ enum MockData {
              timeAgo: "2hrs",
              text: "I had so much fun at Ipanema beach today, I also met amazing people and loved the music! xo",
              media: "Media/ipanema",
-             likes: 43, comments: 12, reposts: 2, isLiked: true),
+             likes: 43, comments: 12, reposts: 2, isLiked: false),
         Post(author: marissa,
              location: "Rio De Janeiro",
              timeAgo: "2hrs",

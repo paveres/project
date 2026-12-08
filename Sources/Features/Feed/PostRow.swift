@@ -58,12 +58,11 @@ struct PostRow: View {
                 post.likes += post.isLiked ? 1 : -1
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: post.isLiked ? "heart.fill" : "heart")
-                        .symbolEffect(.bounce, value: post.isLiked)
+                    LikeIcon(isLiked: post.isLiked)
                     Text("\(post.likes)")
                         .contentTransition(.numericText())
+                        .foregroundStyle(post.isLiked ? Theme.like : Theme.actionTint)
                 }
-                .foregroundStyle(post.isLiked ? Theme.like : Color.primary)
             }
             .sensoryFeedback(.impact(weight: .light), trigger: post.isLiked)
             .animation(.snappy, value: post.likes)
@@ -72,7 +71,7 @@ struct PostRow: View {
                 // TODO: комментарии
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "ellipsis.bubble")
+                    ActionIcon(name: "Icons/comment")
                     Text("\(post.comments)")
                 }
             }
@@ -83,14 +82,62 @@ struct PostRow: View {
                 // TODO: репост
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "arrowshape.turn.up.right")
+                    ActionIcon(name: "Icons/share")
                     Text("\(post.reposts)")
                 }
             }
         }
         .font(.system(size: 15, weight: .medium))
-        .foregroundStyle(.primary)
+        .foregroundStyle(Theme.actionTint)
         .buttonStyle(.plain)
         .padding(.top, 2)
+    }
+}
+
+private struct ActionIcon: View {
+    let name: String
+
+    var body: some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(width: Theme.actionIcon, height: Theme.actionIcon)
+    }
+}
+
+/// Сердце: по умолчанию контур. При лайке красная заливка плавно
+/// поднимается снизу вверх, сердце слегка «подпрыгивает».
+/// При снятии лайка заливка так же плавно уходит вниз.
+private struct LikeIcon: View {
+    let isLiked: Bool
+
+    var body: some View {
+        let size = Theme.actionIcon
+
+        ZStack {
+            Image("Icons/heart")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(isLiked ? Theme.like : Theme.actionTint)
+
+            Image("Icons/heart-fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Theme.like)
+                .mask(alignment: .bottom) {
+                    Rectangle()
+                        .frame(height: isLiked ? size : 0)
+                }
+        }
+        .frame(width: size, height: size)
+        .animation(.easeInOut(duration: 0.45), value: isLiked)
+        .keyframeAnimator(initialValue: 1.0, trigger: isLiked) { content, scale in
+            content.scaleEffect(scale)
+        } keyframes: { _ in
+            KeyframeTrack {
+                SpringKeyframe(isLiked ? 1.22 : 0.9, duration: 0.18)
+                SpringKeyframe(1.0, duration: 0.3)
+            }
+        }
     }
 }

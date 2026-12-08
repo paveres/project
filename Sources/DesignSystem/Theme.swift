@@ -5,6 +5,8 @@ import SwiftUI
 enum Theme {
     static let background = Color(uiColor: .secondarySystemBackground)
     static let like = Color(red: 0.957, green: 0.267, blue: 0.180)
+    static let actionTint = Color.primary.opacity(0.7)
+    static let actionIcon: CGFloat = 22
 
     static let screenPadding: CGFloat = 16
     static let postSpacing: CGFloat = 28

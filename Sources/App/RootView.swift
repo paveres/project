@@ -4,8 +4,9 @@ enum AppTab: Hashable {
     case home, explore, create, chats, activity
 }
 
-/// Нижний навбар — системный TabView. На iOS 26 система сама
-/// рисует его в Liquid Glass: никаких своих фонов и эффектов.
+/// Нижний навбар — системный TabView. На iOS 26 система сама рисует его
+/// в Liquid Glass: если провести пальцем по навбару, за пальцем едет
+/// стеклянная линза. Своих фонов и эффектов нет, иконки — из Assets/Icons.
 struct RootView: View {
     @State private var selection: AppTab = .home
     @State private var isCreating = false
@@ -15,34 +16,33 @@ struct RootView: View {
             Tab(value: AppTab.home) {
                 FeedView()
             } label: {
-                Image(systemName: "house.fill").accessibilityLabel("Главная")
+                Image("Icons/tab-home").accessibilityLabel("Главная")
             }
 
             Tab(value: AppTab.explore) {
                 ExploreView()
             } label: {
-                Image(systemName: "safari").accessibilityLabel("Обзор")
+                Image("Icons/tab-explore").accessibilityLabel("Обзор")
             }
 
             Tab(value: AppTab.create) {
                 Color.clear
             } label: {
-                Image(systemName: "plus").accessibilityLabel("Создать")
+                Image("Icons/tab-create").accessibilityLabel("Создать")
             }
 
             Tab(value: AppTab.chats) {
                 ChatsView()
             } label: {
-                Image(systemName: "person.3").accessibilityLabel("Сообщества")
+                Image("Icons/tab-community").accessibilityLabel("Сообщества")
             }
 
             Tab(value: AppTab.activity) {
                 ActivityView()
             } label: {
-                Image(systemName: "heart").accessibilityLabel("Активность")
+                Image("Icons/tab-activity").accessibilityLabel("Активность")
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
         .onChange(of: selection) { oldValue, newValue in
             // «+» не вкладка, а действие: открываем шит и остаёмся на месте.
             if newValue == .create {

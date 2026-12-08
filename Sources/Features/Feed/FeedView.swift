@@ -29,17 +29,36 @@ struct FeedView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
 
+                // Кнопки без стеклянного круга вокруг: системный фон скрыт,
+                // остаётся только иконка и системная реакция на нажатие.
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Уведомления", systemImage: "bell") {}
+                    HeaderButton(icon: "Icons/bell", title: "Уведомления") {}
                 }
-
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                .sharedBackgroundVisibility(.hidden)
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Меню", systemImage: "line.3.horizontal") {}
+                    HeaderButton(icon: "Icons/menu", title: "Меню") {}
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
+    }
+}
+
+private struct HeaderButton: View {
+    let icon: String
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(icon)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 22, height: 22)
+                .foregroundStyle(Color.primary.opacity(0.85))
+        }
+        .accessibilityLabel(title)
     }
 }
 
