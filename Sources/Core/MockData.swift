@@ -1,6 +1,7 @@
 import Foundation
 
-/// Временные данные, пока нет бэкенда.
+/// Временные данные, пока нет бэкенда. Тестовых постов нет:
+/// лента заполняется тем, что опубликовано в приложении.
 enum MockData {
     static let me = User(username: "me", avatar: "Avatars/me")
     static let katrina = User(username: "Katrina_", avatar: "Avatars/katrina")
@@ -11,19 +12,4 @@ enum MockData {
               cover: "Stories/story\(index)",
               count: index + 4)
     }
-
-    static let posts: [Post] = [
-        Post(author: katrina,
-             location: "Rio De Janeiro",
-             timeAgo: "2hrs",
-             text: "I had so much fun at Ipanema beach today, I also met amazing people and loved the music! xo",
-             media: "Media/ipanema",
-             likes: 43, comments: 12, reposts: 2, isLiked: false),
-        Post(author: marissa,
-             location: "Rio De Janeiro",
-             timeAgo: "2hrs",
-             text: "Sunset walk along Copacabana. Who's coming tomorrow?",
-             media: nil,
-             likes: 18, comments: 4, reposts: 1, isLiked: false)
-    ]
 }

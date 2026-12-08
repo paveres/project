@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct FeedView: View {
-    @State private var posts = MockData.posts
+    @Environment(FeedStore.self) private var store
+    @State private var openedMedia: MediaItem?
 
     var body: some View {
         NavigationStack {
@@ -9,14 +10,21 @@ struct FeedView: View {
                 LazyVStack(alignment: .leading, spacing: Theme.postSpacing) {
                     StoriesRow(stories: MockData.stories)
 
-                    ForEach($posts) { $post in
-                        PostRow(post: $post)
+                    if store.posts.isEmpty {
+                        EmptyFeed()
+                    } else {
+                        ForEach(Bindable(store).posts) { $post in
+                            PostRow(post: $post) { openedMedia = $0 }
+                        }
                     }
                 }
                 .padding(.top, 4)
                 .padding(.bottom, 24)
             }
             .background(Theme.background)
+            // Без серой размытой полосы под шапкой.
+            .scrollEdgeEffectHidden(true, for: .top)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -41,7 +49,25 @@ struct FeedView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
+            .fullScreenCover(item: $openedMedia) { item in
+                MediaViewer(item: item)
+            }
         }
+    }
+}
+
+private struct EmptyFeed: View {
+    var body: some View {
+        VStack(spacing: 6) {
+            Text("Пока нет постов")
+                .font(.headline)
+            Text("Нажми ＋ внизу, чтобы опубликовать первый")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 80)
     }
 }
 
@@ -64,4 +90,5 @@ private struct HeaderButton: View {
 
 #Preview {
     FeedView()
+        .environment(FeedStore())
 }

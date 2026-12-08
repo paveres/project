@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 struct User: Identifiable, Hashable {
     let id = UUID()
@@ -13,15 +13,34 @@ struct Story: Identifiable, Hashable {
     let count: Int
 }
 
-struct Post: Identifiable, Hashable {
+/// Фото или видео во вложении поста.
+struct MediaItem: Identifiable {
+    enum Kind {
+        case photo(UIImage)
+        case video(URL)
+    }
+
+    let id = UUID()
+    let kind: Kind
+    /// Картинка для превью: само фото или первый кадр видео.
+    let preview: UIImage
+
+    var isVideo: Bool {
+        if case .video = kind { return true }
+        return false
+    }
+}
+
+struct Post: Identifiable {
     let id = UUID()
     let author: User
-    let location: String?
-    let timeAgo: String
-    let text: String
-    let media: String?
-    var likes: Int
-    let comments: Int
-    let reposts: Int
-    var isLiked: Bool
+    let createdAt: Date
+    var location: String? = nil
+    /// Текст с форматированием: жирный, курсив, формулы и т.д.
+    let text: NSAttributedString
+    let media: [MediaItem]
+    var likes = 0
+    var comments = 0
+    var reposts = 0
+    var isLiked = false
 }

@@ -10,6 +10,7 @@ enum AppTab: Hashable {
 struct RootView: View {
     @State private var selection: AppTab = .home
     @State private var isCreating = false
+    @State private var store = FeedStore()
 
     var body: some View {
         TabView(selection: $selection) {
@@ -52,6 +53,8 @@ struct RootView: View {
         }
         .sheet(isPresented: $isCreating) {
             CreateView()
+                .environment(store)
         }
+        .environment(store)
     }
 }

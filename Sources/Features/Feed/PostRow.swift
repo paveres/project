@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PostRow: View {
     @Binding var post: Post
+    var onOpenMedia: (MediaItem) -> Void = { _ in }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -10,21 +11,12 @@ struct PostRow: View {
             VStack(alignment: .leading, spacing: 10) {
                 header
 
-                Text(post.text)
-                    .font(.system(size: 15))
-                    .foregroundStyle(Color.primary.opacity(0.85))
-                    .fixedSize(horizontal: false, vertical: true)
+                if post.text.length > 0 {
+                    RichTextView(text: post.text)
+                }
 
-                if let media = post.media {
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .frame(height: Theme.mediaHeight)
-                        .overlay {
-                            Image(media)
-                                .resizable()
-                                .scaledToFill()
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.mediaRadius, style: .continuous))
+                if !post.media.isEmpty {
+                    MediaGallery(items: post.media, onOpen: onOpenMedia)
                 }
 
                 actions
@@ -45,7 +37,7 @@ struct PostRow: View {
                 }
             }
             Spacer()
-            Text(post.timeAgo)
+            Text(post.createdAt, format: .relative(presentation: .named))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -139,5 +131,58 @@ private struct LikeIcon: View {
                 SpringKeyframe(1.0, duration: 0.3)
             }
         }
+    }
+}
+
+/// Одно вложение — на всю ширину, несколько — лентой вбок.
+private struct MediaGallery: View {
+    let items: [MediaItem]
+    let onOpen: (MediaItem) -> Void
+
+    var body: some View {
+        if items.count == 1, let item = items.first {
+            tile(item)
+        } else {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(items) { item in
+                        tile(item).frame(width: 220)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    private func tile(_ item: MediaItem) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.mediaRadius, style: .continuous)
+        return Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Theme.mediaHeight)
+            .overlay {
+                Image(uiImage: item.preview)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .overlay {
+                if item.isVideo {
+                    VideoBadge()
+                }
+            }
+            .clipShape(shape)
+            .contentShape(shape)
+            .onTapGesture { onOpen(item) }
+    }
+}
+
+struct VideoBadge: View {
+    var size: CGFloat = 22
+
+    var body: some View {
+        Image(systemName: "play.fill")
+            .font(.system(size: size))
+            .foregroundStyle(.white)
+            .padding(size * 0.7)
+            .background(.black.opacity(0.35), in: Circle())
     }
 }
