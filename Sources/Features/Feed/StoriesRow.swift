@@ -55,8 +55,10 @@ private struct AddStoryCapsule: View {
                 .fill(Color(uiColor: .tertiarySystemFill))
                 .frame(width: Theme.storyWidth, height: Theme.storyHeight)
                 .overlay {
-                    Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .semibold))
+                    Image("Icons/tab-create")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
                         .foregroundStyle(.tertiary)
                 }
         }

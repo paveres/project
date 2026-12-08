@@ -179,8 +179,11 @@ struct VideoBadge: View {
     var size: CGFloat = 22
 
     var body: some View {
-        Image(systemName: "play.fill")
-            .font(.system(size: size))
+        Image("Icons/play")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .offset(x: size * 0.08)
             .foregroundStyle(.white)
             .padding(size * 0.7)
             .background(.black.opacity(0.35), in: Circle())

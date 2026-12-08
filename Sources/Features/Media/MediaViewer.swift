@@ -25,25 +25,29 @@ struct MediaViewer: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            CornerButton(systemImage: "xmark", title: "Закрыть") { dismiss() }
+            CornerButton(icon: "Icons/close", title: "Закрыть") { dismiss() }
                 .padding(.leading, 16)
         }
         .overlay(alignment: .topTrailing) {
             Menu {
                 if case .photo(let image) = item.kind {
-                    Button("Копировать", systemImage: "doc.on.doc") {
+                    Button {
                         UIPasteboard.general.image = image
                         show("Скопировано")
+                    } label: {
+                        Label { Text("Копировать") } icon: { Image("Icons/copy") }
                     }
                 }
                 if case .video(let url) = item.kind {
-                    Button("Копировать ссылку на файл", systemImage: "doc.on.doc") {
+                    Button {
                         UIPasteboard.general.url = url
                         show("Скопировано")
+                    } label: {
+                        Label { Text("Копировать ссылку на файл") } icon: { Image("Icons/copy") }
                     }
                 }
             } label: {
-                CornerIcon(systemImage: "ellipsis")
+                CornerIcon(icon: "Icons/more")
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
@@ -55,7 +59,7 @@ struct MediaViewer: View {
                 .padding(.leading, 16)
         }
         .overlay(alignment: .bottomTrailing) {
-            CornerButton(systemImage: "arrow.down.to.line", title: "Сохранить в галерею") {
+            CornerButton(icon: "Icons/download", title: "Сохранить в галерею") {
                 Task { await save() }
             }
             .padding(.trailing, 16)
@@ -88,14 +92,14 @@ struct MediaViewer: View {
         case .photo(let image):
             let picture = Image(uiImage: image)
             ShareLink(item: picture, preview: SharePreview("Фото", image: picture)) {
-                CornerIcon(systemImage: "paperplane")
+                CornerIcon(icon: "Icons/send")
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .accessibilityLabel("Переслать")
         case .video(let url):
             ShareLink(item: url) {
-                CornerIcon(systemImage: "paperplane")
+                CornerIcon(icon: "Icons/send")
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
@@ -135,23 +139,25 @@ struct MediaViewer: View {
 }
 
 private struct CornerIcon: View {
-    let systemImage: String
+    let icon: String
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 17, weight: .semibold))
+        Image(icon)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 22, height: 22)
             .frame(width: 30, height: 30)
     }
 }
 
 private struct CornerButton: View {
-    let systemImage: String
+    let icon: String
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            CornerIcon(systemImage: systemImage)
+            CornerIcon(icon: icon)
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)

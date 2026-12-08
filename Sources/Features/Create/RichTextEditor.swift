@@ -62,7 +62,7 @@ struct RichTextEditor: UIViewRepresentable {
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard range.length > 0 else { return nil }
 
-            let formula = UIAction(title: "Формула", image: UIImage(systemName: "function")) { [weak self, weak textView] _ in
+            let formula = UIAction(title: "Формула", image: UIImage(named: "Icons/formula")) { [weak self, weak textView] _ in
                 guard let self, let textView else { return }
                 self.insertFormula(in: textView, range: range)
             }

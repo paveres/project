@@ -86,14 +86,14 @@ struct CreateView: View {
             PhotosPicker(selection: $pickerItems,
                          maxSelectionCount: 10,
                          matching: .any(of: [.images, .videos])) {
-                Image(systemName: "photo.on.rectangle")
+                Image("Icons/gallery").resizable().scaledToFit().frame(width: 26, height: 26)
             }
             .accessibilityLabel("Фото или видео из галереи")
 
             Button {
                 isCameraOpen = true
             } label: {
-                Image(systemName: "camera")
+                Image("Icons/camera").resizable().scaledToFit().frame(width: 26, height: 26)
             }
             .disabled(!CameraPicker.isAvailable)
             .accessibilityLabel("Снять фото или видео")
@@ -128,8 +128,10 @@ struct CreateView: View {
                                     media.removeAll { $0.id == item.id }
                                 }
                             } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 11, weight: .bold))
+                                Image("Icons/close-small")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 10, height: 10)
                                     .foregroundStyle(.white)
                                     .frame(width: 24, height: 24)
                                     .background(.black.opacity(0.5), in: Circle())
